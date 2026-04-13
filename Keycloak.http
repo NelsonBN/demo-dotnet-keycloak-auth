@@ -1,0 +1,93 @@
+@KeycloakHost = http://localhost:8081
+@Realm = demo-realm
+@Username = user
+@Password = user
+
+
+##### Keycloak Configuration #####
+GET {{KeycloakHost}}/realms/{{Realm}}/.well-known/openid-configuration
+
+
+##### Get Token - Password Grant #####
+@ClientIdUnrecommended = public-unrecommended-client
+
+# @name loginPassword
+POST {{KeycloakHost}}/realms/{{Realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id={{ClientIdUnrecommended}}
+&username={{Username}}
+&password={{Password}}
+&scope=openid
+
+
+### Get Token - Refresh Token
+POST {{KeycloakHost}}/realms/{{Realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token
+&client_id={{ClientIdUnrecommended}}
+&refresh_token={{loginPassword.response.body.refresh_token}}
+
+
+### Get User Info
+GET {{KeycloakHost}}/realms/{{Realm}}/protocol/openid-connect/userinfo
+Accept: application/json
+Authorization: Bearer {{loginPassword.response.body.access_token}}
+
+
+
+##### Get Token - Client Credentials Grant #####
+@ClientIdServer = server-client
+@ClientSecret = SnlWMBZMzuCTgwmeVKUYaNtjPCQlH0bC
+
+POST {{KeycloakHost}}/realms/{{Realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials
+&client_id={{ClientIdServer}}
+&client_secret={{ClientSecret}}
+&scope=openid
+
+
+
+##### Get Token - authorization_code_with_pkce #####
+@ClientIdPublic = public-client
+@RedirectUri = https://openidconnect.net/callback
+@CodeVerifier = <RANDOM_STRING>
+@CodeChallenge = {{CodeVerifier}} hashed with SHA256 and Base64URL-encoded
+
+# Step 1: Open this URL in the browser to login and get the authorization code
+# After login, the browser will redirect to https://openidconnect.net/callback?code=<AUTHORIZATION_CODE>&...
+# Copy the value of the `code` parameter from the URL bar and paste it in @AuthorizationCode below
+#GET {{KeycloakHost}}/realms/{{Realm}}/protocol/openid-connect/auth?client_id={{ClientIdPublic}}&response_type=code&scope=openid&code_challenge_method=S256&code_challenge={{CodeChallenge}}&redirect_uri={{RedirectUri}}
+
+# Step 2: Paste the authorization code from the browser redirect URL here
+@AuthorizationCode = <AUTHORIZATION_CODE>
+
+# Step 3: Exchange the authorization code for a token
+# @name loginPkce
+POST {{KeycloakHost}}/realms/{{Realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code
+&client_id={{ClientIdPublic}}
+&code={{AuthorizationCode}}
+&redirect_uri={{RedirectUri}}
+&code_verifier={{CodeVerifier}}
+
+
+### Get Token - Refresh Token (PKCE)
+POST {{KeycloakHost}}/realms/{{Realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token
+&client_id={{ClientIdPublic}}
+&refresh_token={{loginPkce.response.body.refresh_token}}
+
+
+### Get User Info (PKCE)
+GET {{KeycloakHost}}/realms/{{Realm}}/protocol/openid-connect/userinfo
+Accept: application/json
+Authorization: Bearer {{loginPkce.response.body.access_token}}

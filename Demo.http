@@ -1,0 +1,63 @@
+@Host = http://localhost:8080
+@KeycloakHost = http://localhost:8081
+@Realm = demo-realm
+@ClientId = demo-client
+@Username = user
+@Password = user
+
+##### Get Token #####
+# @name login
+POST {{KeycloakHost}}/realms/{{Realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{ClientId}}&username={{Username}}&password={{Password}}
+
+
+##### User Claims #####
+GET {{Host}}/users/claims
+Accept: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+
+##### Api Endpoints #####
+
+
+### Get All
+GET {{Host}}/products
+Accept: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+
+### Get By Id
+GET {{Host}}/products/6863ebfc-18bf-4809-8897-583c97c32229
+Accept: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+
+### Create
+POST {{Host}}/products
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+{
+    "name": "Product 1",
+    "quantity": 100,
+    "price": 1
+}
+
+
+### Update
+PUT {{Host}}/products/6863ebfc-18bf-4809-8897-583c97c32229
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+{
+    "name": "Product 122",
+    "quantity": 10,
+    "price": 12
+}
+
+
+### Delete
+DELETE {{Host}}/products/6863ebfc-18bf-4809-8897-583c97c32229
+Authorization: Bearer {{login.response.body.access_token}}
