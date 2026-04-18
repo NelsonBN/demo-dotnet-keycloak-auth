@@ -15,10 +15,10 @@ sequenceDiagram
     Api->>App: API Response
 ```
 
-| Service    | URL                   |
-|------------|-----------------------|
-| Demo API   | http://localhost:8080 |
-| Keycloak   | http://localhost:8081 |
+| Service    | URL                           |
+|------------|-------------------------------|
+| Demo API   | http://localhost:8080/swagger |
+| Keycloak   | http://localhost:8081         |
 
 - Keycloak admin credentials: `admin` / `admin`
 - Demo user credentials: `user` / `user`

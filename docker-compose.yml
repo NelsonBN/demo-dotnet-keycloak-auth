@@ -1,3 +1,7 @@
+networks:
+  demo:
+    driver: bridge
+
 services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.6.0
@@ -12,6 +16,8 @@ services:
       - ./src/Keycloak/realms.json:/opt/keycloak/data/import/realm-export.json
     ports:
       - 8081:8080
+    networks:
+      - demo
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9000 && echo OK || exit 1"]
       interval: 30s
@@ -27,13 +33,15 @@ services:
     container_name: demo-api
     restart: always
     environment:
-      - Authentication__AuthUrl=http://localhost:8080/realms/demo-realm/protocol/openid-connect/auth
+      - Authentication__AuthUrl=http://localhost:8081/realms/demo-realm/protocol/openid-connect/auth
       - Authentication__MetadataUrl=http://keycloak:8080/realms/demo-realm/.well-known/openid-configuration
       - Authentication__ClientId=demo-client
       - Authentication__Issuer=http://localhost:8081/realms/demo-realm
       - Authentication__Audience=Demo.Api
     ports:
       - 8080:8080
+    networks:
+      - demo
     depends_on:
       keycloak:
         condition: service_healthy

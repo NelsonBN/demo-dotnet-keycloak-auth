@@ -12,17 +12,16 @@ public static class AuthenticationSetup
             .AddJwtBearer(options =>
             {
                 options.RequireHttpsMetadata = false;
-                options.Audience = configuration["Authentication:Audience"];
                 options.MetadataAddress = configuration["Authentication:MetadataUrl"]!;
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
-                    ValidateAudience = true,
-                    ValidateLifetime = true,
-                    ValidateIssuerSigningKey = true,
                     ValidIssuer = configuration["Authentication:Issuer"],
+                    ValidateAudience = true,
                     ValidAudience = configuration["Authentication:Audience"],
-                    ClockSkew = TimeSpan.Zero
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero,
+                    ValidateIssuerSigningKey = true
                 };
             });
 
